@@ -1,0 +1,133 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String         @id @default(cuid())
+  email             String         @unique
+  name              String?
+  height            Float?
+  weight            Float?
+  goalWeight        Float?
+  bodyFatPercentage Float?
+  skinColor        String?
+  hairColor        String?
+  eyeColor         String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  foodAnalyses      FoodAnalysis[]
+  dailyMacros       DailyMacro[]
+  habits            Habit[]
+  progressPhotos    ProgressPhoto[]
+  dailyFeedbacks    DailyFeedback[]
+  bodyAnalyses      BodyAnalysis[]
+  skinAnalyses      SkinAnalysis[]
+}
+
+model FoodAnalysis {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  imageBase64 String
+  foodName    String?
+  vegetables  String? // JSON string: [{"name": "...", "count": number}]
+  fruits      String? // JSON string: [{"name": "...", "count": number}]
+  carbs       Float?
+  sugar       Float?
+  protein     Float?
+  fat         Float?
+  calories    Float?
+  benefits    String?
+  createdAt   DateTime @default(now())
+}
+
+model DailyMacro {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      DateTime
+  carbs     Float    @default(0)
+  protein   Float    @default(0)
+  fat       Float    @default(0)
+  calories  Float    @default(0)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, date])
+}
+
+model Habit {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  frequency   String   // daily, weekly
+  completed   Boolean  @default(false)
+  completedAt DateTime?
+  dueDate     DateTime
+  createdAt   DateTime @default(now())
+}
+
+model ProgressPhoto {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  imageBase64 String
+  notes       String?
+  weight      Float?
+  period      String   // before, after, monthly, weekly
+  createdAt   DateTime @default(now())
+}
+
+model DailyFeedback {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      DateTime
+  feedback  String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, date])
+}
+
+model BodyAnalysis {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  imageBase64       String
+  height            Float?
+  weight            Float?
+  bodyFatPercentage Float?
+  skinColor         String?
+  hairColor         String?
+  eyeColor          String?
+  createdAt         DateTime @default(now())
+}
+
+model SkinAnalysis {
+  id                String         @id @default(cuid())
+  userId            String
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  imageBase64       String
+  skinType          String?
+  skinTone         String?
+  skinCondition      String?
+  visibleConcerns    String?
+  texture           String?
+  hydrationLevel     String?
+  estimatedAge       String?
+  facialFeatures     String?
+  personalizedTips   String?
+  createdAt         DateTime @default(now())
+}
